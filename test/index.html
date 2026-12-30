@@ -141,9 +141,9 @@ const DEMO=[['산악',1,2,3,5,9,3,9,10],['축구',2,2,2,0,0,3,9],['볼링',3,2,3
 
 // ── 접수기록 예시 [동호회, 멤버 순서, 접수, 단계, 완료일, 취소]
 const ser=(m,d)=>d?Date.UTC(2027,m-1,d)/864e5+25569:0;
-const DEMOREC=[[3,'산악',0,2,5,11],[3,'축구',1,2,5,12],[3,'볼링',2,2,5,10],[3,'사진',3,2,5,15],[3,'독서',4,3,5,12],[3,'낚시',0,3,5,0,1],[3,'탁구',1,4,5,18],[3,'요리',2,5,5,19],[3,'러닝',3,8,5,22],[3,'캠핑',4,9,5,24],
+const DEMOREC=[[3,'산악',0,2,5,11],[3,'축구',1,2,5,12],[3,'볼링',2,2,5,10],[3,'사진',3,2,5,15],[3,'독서',4,3,5,12],[3,'낚시',0,3,5,4,1],[3,'탁구',1,4,5,18],[3,'요리',2,5,5,19],[3,'러닝',3,8,5,22],[3,'캠핑',4,9,5,24],
 [4,'등산',0,1,5,12],[4,'풋살',1,1,5,14],[4,'기타 연주',2,1,4],[4,'테니스',3,2,4],[4,'자전거',4,2,2],[4,'영화',0,5,2],[4,'보드게임',1,6,1]];
-const demoRec=()=>{const p=people();return DEMOREC.map(([m,club,w,a,n,d,x])=>[club,p[w]||'멤버'+(w+1),ser(m,a),n,ser(m,d),x||0])};
+const demoRec=()=>{const p=people();return DEMOREC.map(([m,club,w,a,n,d,x])=>[club,p[w]||'멤버'+(w+1),ser(m,a),n,ser(m,d),role==='view'&&x?1:0])};
 
 let role='member', view='board', recs=[], year=2027, month1=0, folds={}, recHtml='', mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
 try{me=localStorage.getItem(K+'me')||me;token=localStorage.getItem(K+'token')||'';role=localStorage.getItem(K+'role')||role;const n=JSON.parse(localStorage.getItem(K+'nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem(K+'last')||'null')||{}}catch(e){last={}}
