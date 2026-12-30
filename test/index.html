@@ -6,7 +6,9 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="../icon-192.png">
 <title>필프 진행판</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&display=swap">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800;900&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fff,#17131f);--ink:light-dark(#1d1729,#f3effa);--sub:light-dark(#635b73,#b5abc9);--line:light-dark(#ddd5ec,#3b3150);
@@ -112,8 +114,8 @@ const DEMO=[['산악',1,2,3,5,9,3,9,10],['축구',2,2,2,0,0,3,9],['볼링',3,2,3
 ['독서',0,3,3,8,9,4,10,11],['낚시',1,4,5,0,0,5,18],['탁구',2,5,8,0,0,8,19],['요리',3,9,0,0,0,10,23]]
 .map(([club,who,...n])=>{const [A,c,s,p,cdue,due,pdue]=n.map(x=>x?new Date(2027,2,x):null);return {club,who,A,c,s,p,cdue,due,pdue}});
 
-let mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[];
-try{me=localStorage.getItem('filf-me')||me;token=localStorage.getItem('filf-token')||'';const n=JSON.parse(localStorage.getItem('filf-nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}}catch(e){}
+let mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
+try{me=localStorage.getItem('filf-me')||me;token=localStorage.getItem('filf-token')||'';const n=JSON.parse(localStorage.getItem('filf-nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem('filf-last')||'null')||{}}catch(e){last={}}
 
 // ── 서버가 보낸 값 → 줄
 const parse=list=>list.map(([club,who,...n])=>{const [A,c,s,p,cdue,due,chg,pdue]=n.map(x=>x?new Date(1899,11,30+x):null);
@@ -123,31 +125,36 @@ const FIXED=/^(🎯규칙|진행 관리|보류 목록)$|^(불필요_|클리어 �
 const FIX={shape:'시트의 제목 줄이 달라져서 읽지 못했어요. 반장에게 알려 주세요.'};
 const GATE={pw:'비밀번호가 맞지 않아요.',wait:'여러 번 틀려서 잠시 잠겼어요. 10분 뒤에 다시 해 주세요.',nopw:'아직 비밀번호가 정해지지 않았어요. 반장에게 알려 주세요.'};
 const gate=msg=>{$('gate').hidden=false;$('board').hidden=true;$('gateMsg').textContent=msg||''};
-const keep=t=>{token=t;try{t?localStorage.setItem('filf-token',t):localStorage.removeItem('filf-token');if(!t)localStorage.removeItem('filf-nav')}catch(e){}};
+const keep=t=>{token=t;try{t?localStorage.setItem('filf-token',t):localStorage.removeItem('filf-token');if(!t){last={};localStorage.removeItem('filf-nav');localStorage.removeItem('filf-last')}}catch(e){}};
 const people=()=>tabs.filter(t=>!FIXED.test(t.t)).map(t=>t.t);
 
-async function load(quiet){
+// 서버 답(2초쯤)을 기다리는 동안 이 기기에서 지난번에 본 내용을 먼저 보여 줌
+async function load(quiet,ready){
   if(!token)return gate();
   $('gate').hidden=true;$('board').hidden=false;
-  const id=++run; error='';
-  if(mode==='demo'){const p=people();rows=DEMO.map(r=>({...r,who:p[r.who]||'멤버'+(r.who+1)}));today=new Date(2027,2,10);busy=false;return draw()}
-  if(!quiet){rows=[];today=mode==='old'?new Date(2026,11,11):day();busy=true;draw()}
+  const id=++run, m=mode; error='';sync=false;
+  if(m==='demo'){const p=people();rows=DEMO.map(r=>({...r,who:p[r.who]||'멤버'+(r.who+1)}));today=new Date(2027,2,10);busy=false;return draw()}
+  if(!quiet){today=m==='old'?new Date(2026,11,11):day();const c=last[m];
+    if(c){rows=parse(c.rows);stamp=new Date(c.at);busy=false;sync=true}else{rows=[];stamp=null;busy=true}
+    if(!ready)draw()}
   try{
-    const got=await server('getBoard',{token,mode});
+    const got=ready||await server('getBoard',{token,mode:m});
     if(id!==run)return;
-    if(GATE[got.error]){keep('');busy=false;return gate(got.error==='pw'?'비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요.':GATE[got.error])}
+    if(GATE[got.error]){keep('');busy=sync=false;return gate(got.error==='pw'?'비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요.':GATE[got.error])}
     if(got.error)throw got.error;
-    rows=parse(got.rows);tabs=got.tabs;file=got.file;links=got.links;try{localStorage.setItem('filf-nav',JSON.stringify({tabs,file,links}))}catch(e){}stamp=new Date();if(mode==='live')today=day();
-  }catch(e){if(id!==run)return;error=FIX[e]||'시트를 잠시 읽지 못했어요. 조금 뒤 새로 고침을 눌러 주세요.';if(FIX[e])rows=[]}
-  busy=false;draw();
+    rows=parse(got.rows);tabs=got.tabs;file=got.file;links=got.links;stamp=new Date();last[m]={rows:got.rows,at:+stamp};
+    try{localStorage.setItem('filf-nav',JSON.stringify({tabs,file,links}));localStorage.setItem('filf-last',JSON.stringify(last))}catch(e){}
+    if(m==='live')today=day();
+  }catch(e){if(id!==run)return;error=FIX[e]||'시트를 잠시 읽지 못했어요. 조금 뒤 새로 고침을 눌러 주세요.';if(FIX[e]){rows=[];stamp=null}}
+  busy=sync=false;draw();
 }
-setInterval(()=>{if(token&&mode==='live'&&!busy&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
+setInterval(()=>{if(token&&mode==='live'&&!busy&&!sync&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
 $('login').addEventListener('submit',async e=>{
-  e.preventDefault();$('enter').disabled=true;$('gateMsg').textContent='';
+  e.preventDefault();$('enter').disabled=true;$('enter').textContent='여는 중…';$('gateMsg').textContent='';
   try{const r=await server('login',{pw:$('pw').value.trim()});
-    if(r.token){keep(r.token);$('pw').value='';load()}else $('gateMsg').textContent=GATE[r.error]||'연결이 안 됐어요. 다시 눌러 주세요.'}
+    if(r.token){keep(r.token);$('pw').value='';mode='live';load(false,r.board)}else $('gateMsg').textContent=GATE[r.error]||'연결이 안 됐어요. 다시 눌러 주세요.'}
   catch(x){$('gateMsg').textContent='연결이 안 됐어요. 다시 눌러 주세요.'}
-  $('enter').disabled=false;
+  $('enter').disabled=false;$('enter').textContent='열기';
 });
 
 const state=r=>{
@@ -168,11 +175,12 @@ const link=(title,label)=>{const t=tabs.find(x=>x.t===title);
 function draw(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   const d=key(today)+'('+'일월화수목금토'[today.getDay()]+')';
-  $('note').textContent=busy?'시트를 읽는 중이에요…':error||(mode==='live'?`${d} 기준 · 시트에서 ${stamp.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'})}에 읽음`:mode==='old'?`시트에 있는 12월 테스트 기록 · ${d} 기준`:`모두 예시 자료 · ${d} 기준`);
+  const at=stamp?(+day(stamp)===+day()?'':key(stamp)+' ')+stamp.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';
+  $('note').textContent=busy?'시트를 읽는 중이에요…':error?error+(at&&mode==='live'?` 지금 보이는 건 ${at}에 읽은 내용이에요.`:''):sync?`${mode==='live'?at+'에 읽은 내용이에요. ':''}새 내용을 확인하는 중…`:(mode==='live'?`${d} 기준 · 시트에서 ${at}에 읽음`:mode==='old'?`시트에 있는 12월 테스트 기록 · ${d} 기준`:`모두 예시 자료 · ${d} 기준`);
   $('prev').hidden=$('next').hidden=mode==='live'||!!error||busy; $('again').hidden=mode==='demo'||busy||(mode==='old'&&!error);
   $('title').textContent=today.getMonth()+1+'월 필프 진행판';
   const all=rows.filter(r=>r.A<=today).map(r=>({...r,st:state(r)})), month=all.filter(r=>monthOf(r.A)===monthOf(today));
-  const ok=!busy&&!(error&&!rows.length);
+  const ok=!busy&&!(error&&!stamp);
   $('sum').textContent=ok?`접수 ${month.length}/10건, 완료 ${month.filter(r=>r.st.k==='done').length}건`:'';
   $('film').innerHTML=Array.from({length:Math.max(10,month.length)},(_,i)=>{const r=month[i];
     return r?`<div class="${r.st.k}"><b>${esc(r.club)}</b><span>${esc(r.who)}</span><span>${step(r)||'<em aria-label="끝">✓</em>'}</span></div>`:`<div class="none">${ok?'빈자리':''}</div>`}).join('');
