@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>필프 진행판</title>
+<meta name="apple-mobile-web-app-title" content="필프 진행판">
+<meta property="og:title" content="필프 진행판">
+<meta property="og:description" content="필름프렌즈 멤버용 진행판">
+<meta property="og:url" content="https://filmfriends.github.io/">
+<meta property="og:image" content="https://filmfriends.github.io/icon-512.png">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<script>
+// 홈 화면 아이콘으로 열면(?go) 진행판으로 바로 이동
+const BOARD='https://script.google.com/macros/s/AKfycbzwFgQgWqGaHOTcfbnxAd_W-lgVV3YqPv2HqBqvmdmgB51HDT6F8i_coGrAsjSby5h8/exec';
+if(location.search==='?go'||navigator.standalone)location.replace(BOARD);
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#262626;font:16px/1.6 'Malgun Gothic','Apple SD Gothic Neo',sans-serif;word-break:keep-all}
+main{max-width:420px;margin:auto;padding:32px 20px 40px}
+img{display:block;width:200px;height:200px;margin:0 auto 8px}
+h1{font-size:28px;line-height:1.2;text-align:center;margin:0 0 24px}
+a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:12px;background:#c92f62;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
+a:focus-visible{outline:3px solid #262626;outline-offset:3px}
+h2{font-size:18px;margin:36px 0 8px}
+dl{margin:0}dt{font-weight:700;margin-top:12px}dd{margin:0}
+</style>
+</head>
+<body><main>
+<img src="icon-512.png" alt="필름프렌즈 로고">
+<h1>필프 진행판</h1>
+<a id="open" href="https://script.google.com/macros/s/AKfycbzwFgQgWqGaHOTcfbnxAd_W-lgVV3YqPv2HqBqvmdmgB51HDT6F8i_coGrAsjSby5h8/exec">진행판 열기</a>
+<h2>폰 바탕화면에 아이콘 만들기</h2>
+<dl>
+<dt>갤럭시 (크롬)</dt><dd>오른쪽 위 ⋮ 를 누르고 [홈 화면에 추가]</dd>
+<dt>아이폰 (사파리)</dt><dd>공유 버튼을 누르고 [홈 화면에 추가]</dd>
+<dt>카카오톡에서 열었다면</dt><dd>메뉴에서 [다른 브라우저로 열기]를 먼저 눌러 주세요.</dd>
+</dl>
+</main></body>
+</html>
