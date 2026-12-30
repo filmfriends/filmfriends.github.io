@@ -95,11 +95,13 @@ nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
 #rec ul{list-style:none;margin:0 0 16px;padding:0}#rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 #rec li b{font-size:17px;overflow-wrap:anywhere}#rec li span{grid-column:1;color:var(--sub);font-size:15px}
 #rec li strong{grid-column:2;grid-row:1/3;font-size:15px;padding:4px 10px;border-radius:6px;background:var(--soft)}#rec li .fin{background:#5b3fa0;color:#fff}#rec li .off{background:none;border:1px solid var(--sub);color:var(--sub);font-weight:600}
+.pw{position:relative}#gate .pw input{padding-right:84px}#gate .pw button{position:absolute;right:4px;top:4px;bottom:4px;min-height:44px;width:72px;padding:0;background:var(--soft);color:var(--accent);border-color:transparent;font-size:15px}
+#pw::-ms-reveal{display:none}
 </style>
 </head>
 <body>
 <section id="gate" hidden><img src="/icon-512.png" alt="필름프렌즈 로고" width="140" height="140"><h1>필프 진행판</h1><p>처음 한 번만 비밀번호를 넣으면 이 기기가 기억해요.</p>
-<form id="login"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required><button id="enter">열기</button><p id="gateMsg" role="alert"></p></form>
+<form id="login"><label for="pw">비밀번호</label><div class="pw"><input id="pw" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required><button type="button" id="eye" aria-label="비밀번호 보기">보기</button></div><button id="enter">열기</button><p id="gateMsg" role="alert"></p></form>
 <details><summary>홈 화면에 아이콘 만들기</summary><dl><dt>갤럭시 (크롬)</dt><dd>오른쪽 위 ⋮ 를 누르고 [홈 화면에 추가]</dd><dt>아이폰 (사파리)</dt><dd>공유 버튼을 누르고 [홈 화면에 추가]</dd><dt>카카오톡에서 열었다면</dt><dd>메뉴에서 [다른 브라우저로 열기]를 먼저 눌러 주세요.</dd></dl></details></section>
 <div id="board" hidden>
 <header><div class="in">
@@ -145,6 +147,7 @@ const DEMOREC=[[3,'산악',0,2,5,11],[3,'축구',1,2,5,12],[3,'볼링',2,2,5,10]
 [4,'등산',0,1,5,12],[4,'풋살',1,1,5,14],[4,'기타 연주',2,1,4],[4,'테니스',3,2,4],[4,'자전거',4,2,2],[4,'영화',0,5,2],[4,'보드게임',1,6,1]];
 const demoRec=()=>{const p=people();return DEMOREC.map(([m,club,w,a,n,d,x])=>[club,p[w]||'멤버'+(w+1),ser(m,a),n,ser(m,d),role==='view'&&x?1:0])};
 
+const show=on=>{$('pw').type=on?'text':'password';$('eye').textContent=on?'숨기기':'보기';$('eye').setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보기')};
 let role='member', view='board', recs=[], year=2027, month1=0, folds={}, recHtml='', mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
 try{me=localStorage.getItem(K+'me')||me;token=localStorage.getItem(K+'token')||'';role=localStorage.getItem(K+'role')||role;const n=JSON.parse(localStorage.getItem(K+'nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem(K+'last')||'null')||{}}catch(e){last={}}
 
@@ -182,7 +185,7 @@ async function load(quiet,ready){
 }
 setInterval(()=>{if(token&&mode==='live'&&!busy&&!sync&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
 $('login').addEventListener('submit',async e=>{
-  e.preventDefault();$('enter').disabled=true;$('enter').textContent='여는 중…';$('gateMsg').textContent='';
+  e.preventDefault();show(false);$('enter').disabled=true;$('enter').textContent='여는 중…';$('gateMsg').textContent='';
   try{const r=await server('login',{pw:$('pw').value.trim()});
     if(r.token){keep(r.token,r.role);$('pw').value='';mode='live';load(false,r.board)}else $('gateMsg').textContent=GATE[r.error]||'연결이 안 됐어요. 다시 눌러 주세요.'}
   catch(x){$('gateMsg').textContent='연결이 안 됐어요. 다시 눌러 주세요.'}
@@ -265,6 +268,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.who){me=b.dataset.who;try{localStorage.setItem(K+'me',me)}catch(e){}draw();
     [...$('who').children].find(x=>x.dataset.who===me)?.focus()}
+  if(b.id==='eye'){show($('pw').type==='password');$('pw').focus()}
   if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw()}
   if(b.dataset.month){month1=+b.dataset.month;draw();document.querySelector(`[data-month="${month1}"]`)?.focus()}
   if(b.dataset.mode){mode=b.dataset.mode;load()}
