@@ -69,7 +69,6 @@ nav button{background:var(--soft);font-weight:600;padding:0 4px}
 .key li{display:flex;align-items:center;gap:5px}
 .key li::before{content:"";width:14px;height:14px;border-radius:3px;background:#e4daf8;color:#fff;font-size:11px;line-height:14px;text-align:center}
 .key .late::before{background:#ffb4ab}.key .hot::before{background:#ffe07a}.key .done::before{background:#8f74d6;content:"✓"}
-.ttl{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:22px 0 10px}.ttl h2{margin:0;overflow-wrap:anywhere}
 #more{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:22px 0 12px;font-weight:800;font-size:17px}
 #more[hidden],.cards[hidden],h2[hidden]{display:none}
 #gate{max-width:420px;margin:6vh auto;padding:0 16px}#gate img{display:block;width:140px;height:140px;margin:0 auto 16px;border-radius:16px}
@@ -118,7 +117,7 @@ nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
 <div id="bd">
 <div class="who" id="who" role="group" aria-label="이름 고르기"></div>
 <h2 id="todoT"></h2><div id="todo"></div>
-<div class="ttl" id="ttl"><h2 id="listT"></h2><span id="myTab"></span></div><button id="more" aria-controls="cards" hidden></button><div class="cards" id="cards"></div>
+<h2 id="listT"></h2><button id="more" aria-controls="cards" hidden></button><div class="cards" id="cards"></div>
 <nav id="nav"></nav>
 </div>
 </main>
@@ -236,8 +235,7 @@ function draw(){
     :`<p class="calm">${busy?'읽는 중이에요.':ok?'오늘 급한 일은 없어요.':esc(error)}</p>`;
   $('listT').textContent=pick==='전체'?'전체 진행':pick+'님 진행';
   const fold=pick==='전체'&&mine.length>0;              // 전체에서는 카드를 접어 둠
-  $('ttl').hidden=fold; $('myTab').innerHTML=pick==='전체'?'':link(pick,'내 탭 열기');   // 배정된 건이 없어도 이름 옆에서 바로 감
-   $('more').hidden=!fold; $('cards').hidden=fold&&!open;
+  $('listT').hidden=fold; $('more').hidden=!fold; $('cards').hidden=fold&&!open;
   $('more').setAttribute('aria-expanded',open);
   $('more').innerHTML=`<span>전체 진행 ${mine.length}건</span><span>${open?'접기 ▲':'펼치기 ▼'}</span>`;
   $('cards').innerHTML=mine.map(r=>{const s=r.st;
