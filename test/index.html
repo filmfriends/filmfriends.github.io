@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<link rel="icon" href="../icon-192.png">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="apple-mobile-web-app-title" content="필프 진행판">
+<meta property="og:title" content="필프 진행판">
+<meta property="og:description" content="필름프렌즈 멤버용 진행판">
+<meta property="og:url" content="https://filmfriends.github.io/">
+<meta property="og:image" content="https://filmfriends.github.io/icon-512.png">
 <title>필프 진행판</title>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
@@ -65,43 +72,61 @@ nav button{background:var(--soft);font-weight:600;padding:0 4px}
 .key .late::before{background:#ffb4ab}.key .hot::before{background:#ffe07a}.key .done::before{background:#8f74d6;content:"✓"}
 #more{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;margin:22px 0 12px;font-weight:800;font-size:17px}
 #more[hidden],.cards[hidden],h2[hidden]{display:none}
-#gate{max-width:420px;margin:12vh auto;padding:0 16px}#gate h1{margin-bottom:12px}
+#gate{max-width:420px;margin:6vh auto;padding:0 16px}#gate img{display:block;width:140px;height:140px;margin:0 auto 16px;border-radius:16px}
+#gate details{margin-top:12px;border-top:1px solid var(--line)}#gate summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}#gate summary::after{content:"▼";margin-left:auto;font-size:13px}#gate details[open] summary::after{content:"▲"}#gate dl,#gate dd{margin:0}#gate dt{font-weight:600;margin-top:8px}#gate h1{margin-bottom:12px}
 #gate form{display:grid;gap:10px;margin-top:20px}#gate label{font-weight:600}
 #gate input{font:inherit;font-size:18px;min-height:52px;padding:0 14px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 #gate input:focus{outline:3px solid #f2b900;outline-offset:2px}
 #gate button{background:var(--band);color:#fff;border-color:var(--band);font-weight:800;min-height:52px}#gate button:disabled{opacity:.6}
 #gateMsg{color:var(--late);font-weight:600;margin:0;min-height:1.5em}[hidden]{display:none!important}
-.mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:12px}
+.mode{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin-bottom:12px}
 .mode button,.test button{background:transparent;border-color:#ffffff80;color:#fff;padding:0 4px;font-size:15px}
 .mode [aria-pressed=true]{background:#fff;color:#5b3fa0;font-weight:800}
 .test button[hidden]{display:none}
 a.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;color:var(--accent);font-weight:600;text-decoration:none;flex:none}
 nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
+#views{margin-bottom:16px}#views button{min-height:48px;font-size:17px;font-weight:700}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:16px 0 4px}.months button{font-weight:600;padding:0 4px}
+.months [aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
+#rec .calm{margin:20px 0}#rec details{border-bottom:1px solid var(--line)}
+#rec summary{display:flex;align-items:center;gap:10px;min-height:60px;cursor:pointer;list-style:none}#rec summary::-webkit-details-marker{display:none}
+#rec summary:focus-visible{outline:3px solid #f2b900;outline-offset:2px}
+#rec summary b{font-size:22px;font-weight:900}#rec summary::after{content:"펼치기 ▼";margin-left:auto;font-size:14px;color:var(--sub);flex:none}#rec details[open] summary::after{content:"접기 ▲"}
+#rec ul{list-style:none;margin:0 0 16px;padding:0}#rec li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#rec li b{font-size:17px;overflow-wrap:anywhere}#rec li span{grid-column:1;color:var(--sub);font-size:15px}
+#rec li strong{grid-column:2;grid-row:1/3;font-size:15px;padding:4px 10px;border-radius:6px;background:var(--soft)}#rec li .fin{background:#5b3fa0;color:#fff}#rec li .off{background:none;border:1px solid var(--sub);color:var(--sub);font-weight:600}
 </style>
 </head>
 <body>
-<section id="gate" hidden><h1>필프 진행판</h1><p>처음 한 번만 비밀번호를 넣으면 이 기기가 기억해요.</p>
-<form id="login"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required><button id="enter">열기</button><p id="gateMsg" role="alert"></p></form></section>
+<section id="gate" hidden><img src="/icon-512.png" alt="필름프렌즈 로고" width="140" height="140"><h1>필프 진행판</h1><p>처음 한 번만 비밀번호를 넣으면 이 기기가 기억해요.</p>
+<form id="login"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required><button id="enter">열기</button><p id="gateMsg" role="alert"></p></form>
+<details><summary>홈 화면에 아이콘 만들기</summary><dl><dt>갤럭시 (크롬)</dt><dd>오른쪽 위 ⋮ 를 누르고 [홈 화면에 추가]</dd><dt>아이폰 (사파리)</dt><dd>공유 버튼을 누르고 [홈 화면에 추가]</dd><dt>카카오톡에서 열었다면</dt><dd>메뉴에서 [다른 브라우저로 열기]를 먼저 눌러 주세요.</dd></dl></details></section>
 <div id="board" hidden>
 <header><div class="in">
+<div class="mode" id="views" role="group" aria-label="볼 화면"><button data-view="board">진행판</button><button data-view="rec">접수기록</button></div>
 <div class="mode" role="group" aria-label="볼 자료"><button data-mode="live">실제 시트</button><button data-mode="old">테스트 기록</button><button data-mode="demo">예시</button></div>
 <div class="test"><span id="note" role="status"></span><button id="prev">하루 전</button><button id="next">하루 뒤</button><button id="again">새로 고침</button></div>
 <h1 id="title">필프 진행판</h1>
 <p class="sum" id="sum"></p>
 <div class="film" id="film" aria-label="이번 달 접수 10칸"></div>
-<ul class="key" aria-label="색상 설명"><li class="late">기한 지남</li><li class="hot">오늘 할 일</li><li class="go">진행 중</li><li class="done">끝</li></ul>
+<ul class="key" id="key" aria-label="색상 설명"><li class="late">기한 지남</li><li class="hot">오늘 할 일</li><li class="go">진행 중</li><li class="done">끝</li></ul>
 </div></header>
 <main class="in">
+<div id="rec" hidden></div>
+<div id="bd">
 <div class="who" id="who" role="group" aria-label="이름 고르기"></div>
 <h2 id="todoT"></h2><div id="todo"></div>
 <h2 id="listT"></h2><button id="more" aria-controls="cards" hidden></button><div class="cards" id="cards"></div>
 <nav id="nav"></nav>
+</div>
 </main>
 </div>
 <script>
 {
 // ── 공개되는 파일. 멤버 이름, 시트 주소, 접수 내용은 여기 적지 않고 비밀번호를 넣은 뒤 서버에서 받는다.
-const API='https://script.google.com/macros/s/AKfycbw2jFUo5z1kENO5QkXoHY5X99kRZxoQI7nb3Jh-XyJ5wF-u9XwpNm69qJ6yIw_amg94/exec';
+const API='https://script.google.com/macros/s/AKfycbxdxSrmoh4q9424PcnaGHG_kHMgP__aQ-McRsog_4PSwHaesyWOyDXucbnls23jZHaA/exec';
+// 시험 화면은 기억하는 칸을 따로 써서 멤버용 화면에 영향을 주지 않음
+const K=/^\/test\//.test(location.pathname)?'filt-':'filf-';
 const server=(fn,data)=>fetch(API,{method:'POST',body:JSON.stringify({fn,...data}),signal:AbortSignal.timeout(30000)}).then(r=>{if(!r.ok)throw r.status;return r.json()});
 
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -114,8 +139,14 @@ const DEMO=[['산악',1,2,3,5,9,3,9,10],['축구',2,2,2,0,0,3,9],['볼링',3,2,3
 ['독서',0,3,3,8,9,4,10,11],['낚시',1,4,5,0,0,5,18],['탁구',2,5,8,0,0,8,19],['요리',3,9,0,0,0,10,23]]
 .map(([club,who,...n])=>{const [A,c,s,p,cdue,due,pdue]=n.map(x=>x?new Date(2027,2,x):null);return {club,who,A,c,s,p,cdue,due,pdue}});
 
-let mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
-try{me=localStorage.getItem('filf-me')||me;token=localStorage.getItem('filf-token')||'';const n=JSON.parse(localStorage.getItem('filf-nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem('filf-last')||'null')||{}}catch(e){last={}}
+// ── 접수기록 예시 [동호회, 멤버 순서, 접수, 단계, 완료일, 취소]
+const ser=(m,d)=>d?Date.UTC(2027,m-1,d)/864e5+25569:0;
+const DEMOREC=[[3,'산악',0,2,5,11],[3,'축구',1,2,5,12],[3,'볼링',2,2,5,10],[3,'사진',3,2,5,15],[3,'독서',4,3,5,12],[3,'낚시',0,3,5,0,1],[3,'탁구',1,4,5,18],[3,'요리',2,5,5,19],[3,'러닝',3,8,5,22],[3,'캠핑',4,9,5,24],
+[4,'등산',0,1,5,12],[4,'풋살',1,1,5,14],[4,'기타 연주',2,1,4],[4,'테니스',3,2,4],[4,'자전거',4,2,2],[4,'영화',0,5,2],[4,'보드게임',1,6,1]];
+const demoRec=()=>{const p=people();return DEMOREC.map(([m,club,w,a,n,d,x])=>[club,p[w]||'멤버'+(w+1),ser(m,a),n,ser(m,d),x||0])};
+
+let role='member', view='board', recs=[], year=2027, month1=0, folds={}, recHtml='', mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
+try{me=localStorage.getItem(K+'me')||me;token=localStorage.getItem(K+'token')||'';role=localStorage.getItem(K+'role')||role;const n=JSON.parse(localStorage.getItem(K+'nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem(K+'last')||'null')||{}}catch(e){last={}}
 
 // ── 서버가 보낸 값 → 줄
 const parse=list=>list.map(([club,who,...n])=>{const [A,c,s,p,cdue,due,chg,pdue]=n.map(x=>x?new Date(1899,11,30+x):null);
@@ -125,7 +156,7 @@ const FIXED=/^(🎯규칙|진행 관리|보류 목록)$|^(불필요_|클리어 �
 const FIX={shape:'시트의 제목 줄이 달라져서 읽지 못했어요. 반장에게 알려 주세요.'};
 const GATE={pw:'비밀번호가 맞지 않아요.',wait:'여러 번 틀려서 잠시 잠겼어요. 10분 뒤에 다시 해 주세요.',nopw:'아직 비밀번호가 정해지지 않았어요. 반장에게 알려 주세요.'};
 const gate=msg=>{$('gate').hidden=false;$('board').hidden=true;$('gateMsg').textContent=msg||''};
-const keep=t=>{token=t;try{t?localStorage.setItem('filf-token',t):localStorage.removeItem('filf-token');if(!t){last={};localStorage.removeItem('filf-nav');localStorage.removeItem('filf-last')}}catch(e){}};
+const keep=(t,who='member')=>{token=t;role=who;last={};rows=[];recs=[];tabs=[];file='';links=[];month1=0;folds={};try{localStorage.setItem(K+'role',who);t?localStorage.setItem(K+'token',t):localStorage.removeItem(K+'token');{localStorage.removeItem(K+'nav');localStorage.removeItem(K+'last')}}catch(e){}};
 const people=()=>tabs.filter(t=>!FIXED.test(t.t)).map(t=>t.t);
 
 // 서버 답(2초쯤)을 기다리는 동안 이 기기에서 지난번에 본 내용을 먼저 보여 줌
@@ -133,26 +164,27 @@ async function load(quiet,ready){
   if(!token)return gate();
   $('gate').hidden=true;$('board').hidden=false;
   const id=++run, m=mode; error='';sync=false;
-  if(m==='demo'){const p=people();rows=DEMO.map(r=>({...r,who:p[r.who]||'멤버'+(r.who+1)}));today=new Date(2027,2,10);busy=false;return draw()}
+  if(m==='demo'){const p=people();rows=DEMO.map(r=>({...r,who:p[r.who]||'멤버'+(r.who+1)}));today=new Date(2027,2,10);recs=demoRec();year=2027;busy=false;return draw()}
   if(!quiet){today=m==='old'?new Date(2026,11,11):day();const c=last[m];
-    if(c){rows=parse(c.rows);stamp=new Date(c.at);busy=false;sync=true}else{rows=[];stamp=null;busy=true}
+    if(c){rows=parse(c.rows||[]);recs=c.rec||[];year=c.year||year;stamp=new Date(c.at);busy=false;sync=true}else{rows=[];recs=[];stamp=null;busy=true}
     if(!ready)draw()}
   try{
-    const got=ready||await server('getBoard',{token,mode:m});
+    const got=ready||await (role==='view'?server('getRecords',{token}):server('getBoard',{token,mode:m}));
     if(id!==run)return;
     if(GATE[got.error]){keep('');busy=sync=false;return gate(got.error==='pw'?'비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요.':GATE[got.error])}
     if(got.error)throw got.error;
-    rows=parse(got.rows);tabs=got.tabs;file=got.file;links=got.links;stamp=new Date();last[m]={rows:got.rows,at:+stamp};
-    try{localStorage.setItem('filf-nav',JSON.stringify({tabs,file,links}));localStorage.setItem('filf-last',JSON.stringify(last))}catch(e){}
+    if(!got.rec)throw 'shape';
+    rows=parse(got.rows||[]);tabs=got.tabs||[];file=got.file||'';links=got.links||[];recs=got.rec;year=got.year;stamp=new Date();last[m]={rows:got.rows,rec:recs,year,at:+stamp};
+    try{localStorage.setItem(K+'nav',JSON.stringify({tabs,file,links}));localStorage.setItem(K+'last',JSON.stringify(last))}catch(e){}
     if(m==='live')today=day();
-  }catch(e){if(id!==run)return;error=FIX[e]||'시트를 잠시 읽지 못했어요. 조금 뒤 새로 고침을 눌러 주세요.';if(FIX[e]){rows=[];stamp=null}}
+  }catch(e){if(id!==run)return;error=FIX[e]||'시트를 잠시 읽지 못했어요. 조금 뒤 새로 고침을 눌러 주세요.';if(FIX[e]){rows=[];recs=[];stamp=null}}
   busy=sync=false;draw();
 }
 setInterval(()=>{if(token&&mode==='live'&&!busy&&!sync&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
 $('login').addEventListener('submit',async e=>{
   e.preventDefault();$('enter').disabled=true;$('enter').textContent='여는 중…';$('gateMsg').textContent='';
   try{const r=await server('login',{pw:$('pw').value.trim()});
-    if(r.token){keep(r.token);$('pw').value='';mode='live';load(false,r.board)}else $('gateMsg').textContent=GATE[r.error]||'연결이 안 됐어요. 다시 눌러 주세요.'}
+    if(r.token){keep(r.token,r.role);$('pw').value='';mode='live';load(false,r.board)}else $('gateMsg').textContent=GATE[r.error]||'연결이 안 됐어요. 다시 눌러 주세요.'}
   catch(x){$('gateMsg').textContent='연결이 안 됐어요. 다시 눌러 주세요.'}
   $('enter').disabled=false;$('enter').textContent='열기';
 });
@@ -178,6 +210,12 @@ function draw(){
   const at=stamp?(+day(stamp)===+day()?'':key(stamp)+' ')+stamp.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';
   $('note').textContent=busy?'시트를 읽는 중이에요…':error?error+(at&&mode==='live'?` 지금 보이는 건 ${at}에 읽은 내용이에요.`:''):sync?`${mode==='live'?at+'에 읽은 내용이에요. ':''}새 내용을 확인하는 중…`:(mode==='live'?`${d} 기준 · 시트에서 ${at}에 읽음`:mode==='old'?`시트에 있는 12월 테스트 기록 · ${d} 기준`:`모두 예시 자료 · ${d} 기준`);
   $('prev').hidden=$('next').hidden=mode==='live'||!!error||busy; $('again').hidden=mode==='demo'||busy||(mode==='old'&&!error);
+  const R=role==='view'||view==='rec';
+  $('views').hidden=role==='view';
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(R?'rec':'board')));
+  document.querySelector('[data-mode=old]').hidden=R;
+  $('film').hidden=$('key').hidden=$('bd').hidden=R;$('rec').hidden=!R;
+  if(R)return drawRec();
   $('title').textContent=today.getMonth()+1+'월 필프 진행판';
   const all=rows.filter(r=>r.A<=today).map(r=>({...r,st:state(r)})), month=all.filter(r=>monthOf(r.A)===monthOf(today));
   const ok=!busy&&!(error&&!stamp);
@@ -205,10 +243,30 @@ ${s.k==='done'?'':`<ol class="steps">${['연락','제작','전달','게시'].map
     ||(ok?'<p class="calm">아직 배정된 건이 없어요. 배정되면 여기에 자동으로 나와요.</p>':'');
   $('nav').innerHTML=link('🎯규칙','규칙')+link('보류 목록','보류 목록')+link('진행 관리','시트 열기')+links.map(l=>`<a class="go" target="_blank" rel="noopener" href="${esc(l.u)}">${esc(l.t)}</a>`).join('');
 }
+// ── 접수기록 : 올해 접수를 월별로 묶어 한 줄씩
+const count=l=>`접수 ${l.length}건 · 완료 ${l.filter(r=>r[3]===5&&!r[5]).length}건`+(l.some(r=>r[5])?` · 취소 ${l.filter(r=>r[5]).length}건`:'');
+function drawRec(){
+  const at=x=>new Date(1899,11,30+x), ok=!busy&&!(error&&!stamp);
+  $('prev').hidden=$('next').hidden=true;
+  if(mode==='demo')$('note').textContent='모두 예시 자료예요.';
+  $('title').textContent=year+'년 접수기록';
+  $('sum').textContent=ok?count(recs):'';
+  const by={};recs.forEach(r=>(by[at(r[2]).getMonth()+1]??=[]).push(r));
+  const ms=Object.keys(by).map(Number).sort((a,b)=>b-a);
+  if(!by[month1])month1=0;
+  const row=([club,who,a,n,d,off])=>`<li><b>${esc(club.replace(/\s*동호회\s*$/,'')||club)}</b><span>${esc(who)} · ${key(at(a))} 접수</span>${off?'<strong class="off">취소</strong>':n===5?`<strong class="fin">끝 ${key(at(d))}</strong>`:`<strong>${['','① 연락','② 제작','③ 전달','④ 게시'][n]}</strong>`}</li>`;
+  const html=!ms.length?`<p class="calm">${busy?'읽는 중이에요.':ok?`아직 ${year}년 접수가 없어요. 접수되면 여기에 자동으로 나와요.`:esc(error)}</p>`
+    :`<div class="months" role="group" aria-label="월 고르기">${[0,...[...ms].reverse()].map(m=>`<button data-month="${m}" aria-pressed="${m===month1}">${m?m+'월':'전체'}</button>`).join('')}</div>`
+    +ms.filter(m=>!month1||m===month1).map(m=>`<details data-fold="${m}"${month1||(folds[m]??m===ms[0])?' open':''}><summary><b>${m}월</b><span>${count(by[m])}</span></summary><ul>${by[m].map(row).join('')}</ul></details>`).join('');
+  if(html!==recHtml)$('rec').innerHTML=recHtml=html;   // 그대로면 다시 그리지 않아 펼친 상태가 유지됨
+}
 document.addEventListener('click',e=>{
+  const f=e.target.closest('#rec summary');if(f&&!month1){const x=f.parentNode;folds[x.dataset.fold]=!x.open;recHtml=''}
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.who){me=b.dataset.who;try{localStorage.setItem('filf-me',me)}catch(e){}draw();
+  if(b.dataset.who){me=b.dataset.who;try{localStorage.setItem(K+'me',me)}catch(e){}draw();
     [...$('who').children].find(x=>x.dataset.who===me)?.focus()}
+  if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw()}
+  if(b.dataset.month){month1=+b.dataset.month;draw();document.querySelector(`[data-month="${month1}"]`)?.focus()}
   if(b.dataset.mode){mode=b.dataset.mode;load()}
   if(b.id==='again')load();
   if(b.id==='more'){open=!open;draw()}
