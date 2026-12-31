@@ -96,6 +96,14 @@ nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
 #rec li strong{grid-column:2;grid-row:1/3;font-size:15px;padding:4px 10px;border-radius:6px;background:var(--soft)}#rec li .fin{background:#5b3fa0;color:#fff}#rec li .off{background:none;border:1px solid var(--sub);color:var(--sub);font-weight:600}
 .pw{position:relative}#gate .pw input{padding-right:84px}#gate .pw button{position:absolute;right:4px;top:4px;bottom:4px;min-height:44px;width:72px;padding:0;background:var(--soft);color:var(--accent);border-color:transparent;font-size:15px}
 #pw::-ms-reveal{display:none}
+.guide{padding:20px 0 32px}.guide details{border-bottom:1px solid var(--line)}
+.guide summary{display:flex;align-items:center;gap:12px;min-height:64px;cursor:pointer;list-style:none;font-size:19px;font-weight:800}.guide summary::-webkit-details-marker{display:none}
+.guide summary:focus-visible{outline:3px solid #f2b900;outline-offset:2px}.guide summary::after{content:"▼";margin-left:auto;font-size:13px;color:var(--sub)}.guide details[open] summary::after{content:"▲"}
+.guide summary i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:16px;border:2px solid var(--accent);color:var(--accent)}.guide .read i{background:#5b3fa0;border-color:#5b3fa0;color:#fff}
+.guide section{padding:0 0 24px;max-width:640px}.guide h3{font-size:18px;font-weight:800;margin:24px 0 6px}.guide article h3{margin:0}.guide section>:first-child{margin-top:4px}
+.guide p{margin:8px 0}.guide ul:not(.key),.guide ol:not(.steps){margin:8px 0;padding-left:22px}.guide section>ul>li,.guide section>ol:not(.steps)>li{margin:6px 0}.guide .key{padding:0;margin:8px 0}.guide .key .go::before{border:1px solid var(--line)}
+.guide .warn{background:var(--hot);border-radius:8px;padding:12px 14px;font-weight:600}.guide pre{font:inherit;font-size:15px;white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:14px;margin:8px 0}
+.guide figure{margin:12px 0}.guide figcaption{font-size:14px;color:var(--sub);margin-bottom:6px}.guide .next{width:100%;margin-top:24px;min-height:52px;background:var(--band);color:#fff;border-color:var(--band);font-weight:800}
 </style>
 </head>
 <body>
@@ -104,16 +112,16 @@ nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
 <details><summary>홈 화면에 아이콘 만들기</summary><dl><dt>갤럭시 (크롬)</dt><dd>오른쪽 위 ⋮ 를 누르고 [홈 화면에 추가]</dd><dt>아이폰 (사파리)</dt><dd>공유 버튼을 누르고 [홈 화면에 추가]</dd><dt>카카오톡에서 열었다면</dt><dd>메뉴에서 [다른 브라우저로 열기]를 먼저 눌러 주세요.</dd></dl></details></section>
 <div id="board" hidden>
 <header><div class="in">
-<div class="mode" id="views" role="group" aria-label="볼 화면"><button data-view="board">진행판</button><button data-view="rec">접수기록</button></div>
-<div class="mode" role="group" aria-label="볼 자료"><button data-mode="live">실제 시트</button><button data-mode="old">테스트 기록</button><button data-mode="demo">예시</button></div>
-<div class="test"><span id="note" role="status"></span><button id="prev">하루 전</button><button id="next">하루 뒤</button><button id="again">새로 고침</button></div>
+<div class="mode" id="views" role="group" aria-label="볼 화면"><button data-view="board">진행판</button><button data-view="rec">접수기록</button><button data-view="guide">매뉴얼</button></div>
+<div class="mode" id="modes" role="group" aria-label="볼 자료"><button data-mode="live">실제 시트</button><button data-mode="old">테스트 기록</button></div>
+<div class="test" id="bar"><span id="note" role="status"></span><button id="prev">하루 전</button><button id="next">하루 뒤</button><button id="again">새로 고침</button></div>
 <h1 id="title">필프 진행판</h1>
 <p class="sum" id="sum"></p>
 <div class="film" id="film" aria-label="이번 달 접수 10칸"></div>
 <ul class="key" id="key" aria-label="색상 설명"><li class="late">기한 지남</li><li class="hot">오늘 할 일</li><li class="go">진행 중</li><li class="done">끝</li></ul>
 </div></header>
 <main class="in">
-<div id="rec" hidden></div>
+<div id="rec" hidden></div><div class="guide" id="guide" hidden></div>
 <div id="bd">
 <div class="who" id="who" role="group" aria-label="이름 고르기"></div>
 <h2 id="todoT"></h2><div id="todo"></div>
@@ -135,20 +143,9 @@ const day=(d=new Date())=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const key=d=>d.getMonth()+1+'/'+d.getDate(), monthOf=d=>d.getFullYear()*12+d.getMonth();
 
-// ── 예시 자료 [동호회, 멤버 순서, 배정, 연락, 전달, 게시, 연락기한, 전달기한, 게시약속일] (2027년 3월 며칠)
-const DEMO=[['산악',1,2,3,5,9,3,9,10],['축구',2,2,2,0,0,3,9],['볼링',3,2,3,5,0,3,9,10],['사진',4,3,4,0,0,4,10],
-['독서',0,3,3,8,9,4,10,11],['낚시',1,4,5,0,0,5,18],['탁구',2,5,8,0,0,8,19],['요리',3,9,0,0,0,10,23]]
-.map(([club,who,...n])=>{const [A,c,s,p,cdue,due,pdue]=n.map(x=>x?new Date(2027,2,x):null);return {club,who,A,c,s,p,cdue,due,pdue}});
-
-// ── 접수기록 예시 [동호회, 멤버 순서, 접수, 단계, 완료일, 취소]
-const ser=(m,d)=>d?Date.UTC(2027,m-1,d)/864e5+25569:0;
-const DEMOREC=[[3,'산악',0,2,5,11],[3,'축구',1,2,5,12],[3,'볼링',2,2,5,10],[3,'사진',3,2,5,15],[3,'독서',4,3,5,12],[3,'낚시',0,3,5,4,1],[3,'탁구',1,4,5,18],[3,'요리',2,5,5,19],[3,'러닝',3,8,5,22],[3,'캠핑',4,9,5,24],
-[4,'등산',0,1,5,12],[4,'풋살',1,1,5,14],[4,'기타 연주',2,1,4],[4,'테니스',3,2,4],[4,'자전거',4,2,2],[4,'영화',0,5,2],[4,'보드게임',1,6,1]];
-const demoRec=()=>{const p=people();return DEMOREC.map(([m,club,w,a,n,d,x])=>[club,p[w]||'멤버'+(w+1),ser(m,a),n,ser(m,d),role==='view'&&x?1:0])};
-
 const show=on=>{$('pw').type=on?'text':'password';$('eye').textContent=on?'숨기기':'보기';$('eye').setAttribute('aria-label',on?'비밀번호 숨기기':'비밀번호 보기')};
-let role='member', view='board', recs=[], year=2027, month1=0, folds={}, recHtml='', mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
-try{me=localStorage.getItem(K+'me')||me;token=localStorage.getItem(K+'token')||'';role=localStorage.getItem(K+'role')||role;const n=JSON.parse(localStorage.getItem(K+'nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem(K+'last')||'null')||{}}catch(e){last={}}
+let guide=[], gHtml='', gErr=false, gRun=false, gNew=false, read=[], role='member', view='board', recs=[], year=2027, month1=0, folds={}, recHtml='', mode='live', me='전체', open=false, today=day(), rows=[], tabs=[], error='', busy=false, stamp=null, run=0, token='', file='', links=[], sync=false, last={};
+try{me=localStorage.getItem(K+'me')||me;token=localStorage.getItem(K+'token')||'';role=localStorage.getItem(K+'role')||role;const n=JSON.parse(localStorage.getItem(K+'nav')||'null');if(n&&token){tabs=n.tabs;file=n.file;links=n.links}if(token)last=JSON.parse(localStorage.getItem(K+'last')||'null')||{};if(token)guide=JSON.parse(localStorage.getItem(K+'guide')||'[]');read=JSON.parse(localStorage.getItem(K+'read')||'[]')}catch(e){last={}}
 
 // ── 서버가 보낸 값 → 줄
 const parse=list=>list.map(([club,who,...n])=>{const [A,c,s,p,cdue,due,chg,pdue]=n.map(x=>x?new Date(1899,11,30+x):null);
@@ -158,7 +155,7 @@ const FIXED=/^(🎯규칙|진행 관리|보류 목록)$|^(불필요_|클리어 �
 const FIX={shape:'시트의 제목 줄이 달라져서 읽지 못했어요. 반장에게 알려 주세요.'};
 const GATE={pw:'비밀번호가 맞지 않아요.',wait:'여러 번 틀려서 잠시 잠겼어요. 10분 뒤에 다시 해 주세요.',nopw:'아직 비밀번호가 정해지지 않았어요. 반장에게 알려 주세요.'};
 const gate=msg=>{$('gate').hidden=false;$('board').hidden=true;$('gateMsg').textContent=msg||''};
-const keep=(t,who='member')=>{token=t;role=who;last={};rows=[];recs=[];tabs=[];file='';links=[];month1=0;folds={};try{localStorage.setItem(K+'role',who);t?localStorage.setItem(K+'token',t):localStorage.removeItem(K+'token');{localStorage.removeItem(K+'nav');localStorage.removeItem(K+'last')}}catch(e){}};
+const keep=(t,who='member')=>{token=t;guide=[];gNew=false;role=who;last={};rows=[];recs=[];tabs=[];file='';links=[];month1=0;folds={};try{localStorage.setItem(K+'role',who);t?localStorage.setItem(K+'token',t):localStorage.removeItem(K+'token');{localStorage.removeItem(K+'nav');localStorage.removeItem(K+'last');localStorage.removeItem(K+'guide')}}catch(e){}};
 const people=()=>tabs.filter(t=>!FIXED.test(t.t)).map(t=>t.t);
 
 // 서버 답(2초쯤)을 기다리는 동안 이 기기에서 지난번에 본 내용을 먼저 보여 줌
@@ -166,7 +163,6 @@ async function load(quiet,ready){
   if(!token)return gate();
   $('gate').hidden=true;$('board').hidden=false;
   const id=++run, m=mode; error='';sync=false;
-  if(m==='demo'){const p=people();rows=DEMO.map(r=>({...r,who:p[r.who]||'멤버'+(r.who+1)}));today=new Date(2027,2,10);recs=demoRec();year=2027;busy=false;return draw()}
   if(!quiet){today=m==='old'?new Date(2026,11,11):day();const c=last[m];
     if(c){rows=parse(c.rows||[]);recs=c.rec||[];year=c.year||year;stamp=new Date(c.at);busy=false;sync=true}else{rows=[];recs=[];stamp=null;busy=true}
     if(!ready)draw()}
@@ -180,7 +176,15 @@ async function load(quiet,ready){
     try{localStorage.setItem(K+'nav',JSON.stringify({tabs,file,links}));localStorage.setItem(K+'last',JSON.stringify(last))}catch(e){}
     if(m==='live')today=day();
   }catch(e){if(id!==run)return;error=FIX[e]||'시트를 잠시 읽지 못했어요. 조금 뒤 새로 고침을 눌러 주세요.';if(FIX[e]){rows=[];recs=[];stamp=null}}
-  busy=sync=false;draw();
+  busy=sync=false;draw();if(role!=='view'&&!guide.length)loadGuide();
+}
+// 매뉴얼은 처음 한 번 받아 기기에 저장하고, 매뉴얼을 열 때 새 내용이 있는지 한 번만 확인
+async function loadGuide(){
+  if(gRun||gNew||!token||role==='view')return;
+  gRun=true;gErr=false;const t=token;
+  try{const g=await server('getGuide',{token:t});if(!g.guide)throw g.error;if(t===token){guide=g.guide;gNew=true;try{localStorage.setItem(K+'guide',JSON.stringify(guide))}catch(e){}}}
+  catch(e){gErr=true}
+  gRun=false;if(view==='guide')draw();
 }
 setInterval(()=>{if(token&&mode==='live'&&!busy&&!sync&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
 $('login').addEventListener('submit',async e=>{
@@ -210,13 +214,14 @@ function draw(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   const d=key(today)+'('+'일월화수목금토'[today.getDay()]+')';
   const at=stamp?(+day(stamp)===+day()?'':key(stamp)+' ')+stamp.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';
-  $('note').textContent=busy?'시트를 읽는 중이에요…':error?error+(at&&mode==='live'?` 지금 보이는 건 ${at}에 읽은 내용이에요.`:''):sync?`${mode==='live'?at+'에 읽은 내용이에요. ':''}새 내용을 확인하는 중…`:(mode==='live'?`${d} 기준 · 시트에서 ${at}에 읽음`:mode==='old'?`시트에 있는 12월 테스트 기록 · ${d} 기준`:`모두 예시 자료 · ${d} 기준`);
-  $('prev').hidden=$('next').hidden=mode==='live'||!!error||busy; $('again').hidden=mode==='demo'||busy||(mode==='old'&&!error);
-  const R=role==='view'||view==='rec';
+  $('note').textContent=busy?'시트를 읽는 중이에요…':error?error+(at&&mode==='live'?` 지금 보이는 건 ${at}에 읽은 내용이에요.`:''):sync?`${mode==='live'?at+'에 읽은 내용이에요. ':''}새 내용을 확인하는 중…`:(mode==='live'?`${d} 기준 · 시트에서 ${at}에 읽음`:`시트에 있는 12월 테스트 기록 · ${d} 기준`);
+  $('prev').hidden=$('next').hidden=mode==='live'||!!error||busy; $('again').hidden=busy||(mode==='old'&&!error);
+  const R=role==='view'||view==='rec', G=!R&&view==='guide';
   $('views').hidden=role==='view';
-  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(R?'rec':'board')));
-  document.querySelector('[data-mode=old]').hidden=R;
-  $('film').hidden=$('key').hidden=$('bd').hidden=R;$('rec').hidden=!R;
+  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(R?'rec':G?'guide':'board')));
+  $('modes').hidden=R||G;$('bar').hidden=G;$('guide').hidden=!G;
+  $('film').hidden=$('key').hidden=$('bd').hidden=R||G;$('rec').hidden=!R;
+  if(G)return drawGuide();
   if(R)return drawRec();
   $('title').textContent=today.getMonth()+1+'월 필프 진행판';
   const all=rows.filter(r=>r.A<=today).map(r=>({...r,st:state(r)})), month=all.filter(r=>monthOf(r.A)===monthOf(today));
@@ -250,7 +255,6 @@ const count=l=>`접수 ${l.length}건 · 완료 ${l.filter(r=>r[3]===5&&!r[5]).l
 function drawRec(){
   const at=x=>new Date(1899,11,30+x), ok=!busy&&!(error&&!stamp);
   $('prev').hidden=$('next').hidden=true;
-  if(mode==='demo')$('note').textContent='모두 예시 자료예요.';
   $('title').textContent=year+'년 접수기록';
   $('sum').textContent=ok?count(recs):'';
   const by={};recs.forEach(r=>(by[at(r[2]).getMonth()+1]??=[]).push(r));
@@ -262,13 +266,33 @@ function drawRec(){
     +ms.filter(m=>!month1||m===month1).map(m=>`<details data-fold="${m}"${month1||(folds[m]??m===ms[0])?' open':''}><summary><b>${m}월</b><span>${count(by[m])}</span></summary><ul>${by[m].map(row).join('')}</ul></details>`).join('');
   if(html!==recHtml)$('rec').innerHTML=recHtml=html;   // 그대로면 다시 그리지 않아 펼친 상태가 유지됨
 }
+// ── 매뉴얼 : 여섯 단계를 하나씩 펼쳐 읽음. 읽은 표시는 이 기기에만 저장
+const LI=(t,a)=>`<${t}>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</${t}>`;
+const PART={h:x=>`<h3>${esc(x)}</h3>`,p:x=>`<p>${esc(x)}</p>`,l:(...a)=>LI('ul',a),n:(...a)=>LI('ol',a),w:x=>`<p class="warn">${esc(x)}</p>`,tab:(t,l)=>link(t,esc(l)),
+  copy:x=>`<pre>${esc(x)}</pre><button data-copy>글 복사하기</button>`,
+  key:()=>`<ul class="key">${$('key').innerHTML}</ul>`,
+  card:()=>`<figure><figcaption>카드는 이렇게 생겼어요 (예시 그림)</figcaption><article><div><h3>산악 동호회</h3><span class="by">내 이름 / ② 제작</span></div><ol class="steps"><li class="ok">① 연락 ✓</li><li class="now">② 제작</li><li>③ 전달</li><li>④ 게시</li></ol><div class="foot"><span>전달 3/9까지</span><b>[내 탭 열기]</b></div></article></figure>`};
+function drawGuide(next){
+  const n=guide.length, k=guide.filter(g=>read.includes(g.id)).length;
+  $('title').textContent='필프 매뉴얼';
+  $('sum').textContent=!n?'':k===n?`${n}단계를 모두 읽었어요 👏`:k?`${n}단계 중 ${k}단계 읽음`:'1번부터 순서대로 눌러서 읽어 보세요';
+  const html=n?guide.map((g,i)=>`<details name="guide" data-step="${esc(g.id)}"${read.includes(g.id)?' class="read"':''}><summary><i>${read.includes(g.id)?'<span aria-label="읽음">✓</span>':i+1}</i>${esc(g.t)}</summary><section>${g.b.map(([t,...a])=>PART[t]?PART[t](...a):'').join('')}<button class="next" data-read="${i}">${i+1<n?'읽었어요, 다음 단계로':'읽었어요'}</button></section></details>`).join('')
+    :`<p class="calm">${gErr?'매뉴얼을 잠시 읽지 못했어요. 위의 [매뉴얼]을 다시 눌러 주세요.':'매뉴얼을 읽는 중이에요.'}</p>`;
+  if(html===gHtml&&next===undefined)return;   // 그대로면 다시 그리지 않아 펼친 단계가 유지됨
+  const at=next??[...$('guide').querySelectorAll('details')].findIndex(x=>x.open);
+  $('guide').innerHTML=gHtml=html;
+  const d=$('guide').querySelectorAll('details')[at];if(d)d.open=true;
+  if(next!==undefined){const s=d?d.querySelector('summary'):$('views');s.scrollIntoView({block:'start'});if(d)s.focus({preventScroll:true})}
+}
 document.addEventListener('click',e=>{
   const f=e.target.closest('#rec summary');if(f&&!month1){const x=f.parentNode;folds[x.dataset.fold]=!x.open;recHtml=''}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.who){me=b.dataset.who;try{localStorage.setItem(K+'me',me)}catch(e){}draw();
     [...$('who').children].find(x=>x.dataset.who===me)?.focus()}
   if(b.id==='eye'){show($('pw').type==='password');$('pw').focus()}
-  if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw()}
+  if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw();if(view==='guide')loadGuide()}
+  if(b.dataset.read){const i=+b.dataset.read,g=guide[i];if(!read.includes(g.id))read.push(g.id);try{localStorage.setItem(K+'read',JSON.stringify(read))}catch(x){}drawGuide(i+1)}
+  if('copy' in b.dataset)navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>b.textContent='복사했어요 ✓',()=>b.textContent='위 글을 길게 눌러 복사해 주세요');
   if(b.dataset.month){month1=+b.dataset.month;draw();document.querySelector(`[data-month="${month1}"]`)?.focus()}
   if(b.dataset.mode){mode=b.dataset.mode;load()}
   if(b.id==='again')load();
