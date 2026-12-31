@@ -103,6 +103,7 @@ nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
 .guide section{padding:0 0 24px;max-width:640px}.guide h3{font-size:18px;font-weight:800;margin:24px 0 6px}.guide article h3{margin:0}.guide section>:first-child{margin-top:4px}
 .guide p{margin:8px 0}.guide ul:not(.key),.guide ol:not(.steps){margin:8px 0;padding-left:22px}.guide section>ul>li,.guide section>ol:not(.steps)>li{margin:6px 0}.guide .key{padding:0;margin:8px 0}.guide .key .go::before{border:1px solid var(--line)}
 .guide .warn{background:var(--hot);border-radius:8px;padding:12px 14px;font-weight:600}.guide pre{font:inherit;font-size:15px;white-space:pre-wrap;background:var(--soft);border-radius:8px;padding:14px;margin:8px 0}
+.guide ul.quiz{list-style:none;padding:0;margin:8px 0}.guide .quiz li{border-top:1px solid var(--line);padding:12px 0}.guide .quiz label{display:flex;gap:12px;align-items:flex-start;min-height:44px;cursor:pointer;font-weight:600}.guide .quiz input{flex:none;width:26px;height:26px;margin:0;accent-color:#5b3fa0}.guide .quiz .go{margin:6px 0 0 38px}.guide .next:disabled{opacity:.45}.guide .left{font-weight:700}
 .guide .mark{display:block;max-width:100%;height:auto;background:#3a3350;border-radius:8px;margin:8px 0}.guide figure{margin:12px 0}.guide figcaption{font-size:14px;color:var(--sub);margin-bottom:6px}.guide .next{width:100%;margin-top:24px;min-height:52px;background:var(--band);color:#fff;border-color:var(--band);font-weight:800}
 </style>
 </head>
@@ -271,8 +272,14 @@ const LI=(t,a)=>`<${t}>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</${t}>`;
 const PART={h:x=>`<h3>${esc(x)}</h3>`,p:x=>`<p>${esc(x)}</p>`,l:(...a)=>LI('ul',a),n:(...a)=>LI('ol',a),w:x=>`<p class="warn">${esc(x)}</p>`,tab:(t,l)=>link(t,esc(l)),
   copy:x=>`<pre>${esc(x)}</pre><button data-copy>글 복사하기</button>`,
   file:(f,n,l)=>/^[\w-]+\.png$/.test(f)?`<img class="mark" src="${f}" alt="필름프렌즈 제작 워터마크" width="263" height="88"><a class="go" href="${f}" download="${esc(n)}">${esc(l)}</a>`:'',
+  check:(u,...a)=>{if(!/^https:\/\/claude\.ai\/artifact\/\w+$/.test(u))return '';const go=(s,t)=>`<a class="go" target="_blank" rel="noopener" href="${u}${s}">${t}</a>`;
+    return `${go('','▶ 영상 보기')}<h3>이해했는지 체크해요</h3><ul class="quiz">${a.map(([id,x,s])=>`<li><label><input type="checkbox" data-ok="${esc(id)}"><span>${esc(x)}</span></label>${go('#s'+Number(s),'이 장면 보기')}</li>`).join('')}</ul><p class="left" role="status"></p>`},
   key:()=>`<ul class="key">${$('key').innerHTML}</ul>`,
   card:()=>`<figure><figcaption>카드는 이렇게 생겼어요 (예시 그림)</figcaption><article><div><h3>산악 동호회</h3><span class="by">내 이름 / ② 제작</span></div><ol class="steps"><li class="ok">① 연락 ✓</li><li class="now">② 제작</li><li>③ 전달</li><li>④ 게시</li></ol><div class="foot"><span>전달 3/9까지</span><b>[내 탭 열기]</b></div></article></figure>`};
+// 영상 이해 체크 : 이 기기에만 저장. 모두 체크해야 마지막 단추가 눌림
+let ok=[];try{ok=JSON.parse(localStorage.getItem(K+'ok')||'[]')}catch(e){}
+function drawOk(){document.querySelectorAll('.quiz').forEach(q=>{const a=[...q.querySelectorAll('input')];a.forEach(x=>x.checked=ok.includes(x.dataset.ok));
+  const n=a.filter(x=>!x.checked).length,b=q.parentNode.querySelector('.next');b.disabled=n>0;b.textContent='모두 이해했어요';q.nextElementSibling.textContent=n?`${n}개 남았어요. 헷갈리면 [이 장면 보기]를 눌러 주세요.`:'모두 체크했어요 👏 아래 단추를 눌러 마무리해 주세요.'})}
 function drawGuide(next){
   const n=guide.length, k=guide.filter(g=>read.includes(g.id)).length;
   $('title').textContent='필프 매뉴얼';
@@ -281,10 +288,11 @@ function drawGuide(next){
     :`<p class="calm">${gErr?'매뉴얼을 잠시 읽지 못했어요. 위의 [매뉴얼]을 다시 눌러 주세요.':'매뉴얼을 읽는 중이에요.'}</p>`;
   if(html===gHtml&&next===undefined)return;   // 그대로면 다시 그리지 않아 펼친 단계가 유지됨
   const at=next??[...$('guide').querySelectorAll('details')].findIndex(x=>x.open);
-  $('guide').innerHTML=gHtml=html;
+  $('guide').innerHTML=gHtml=html;drawOk();
   const d=$('guide').querySelectorAll('details')[at];if(d)d.open=true;
   if(next!==undefined){const s=d?d.querySelector('summary'):$('views');s.scrollIntoView({block:'start'});if(d)s.focus({preventScroll:true})}
 }
+document.addEventListener('change',e=>{const id=e.target.dataset?.ok;if(!id)return;ok=ok.filter(x=>x!==id);if(e.target.checked)ok.push(id);try{localStorage.setItem(K+'ok',JSON.stringify(ok))}catch(x){}drawOk()});
 document.addEventListener('click',e=>{
   const f=e.target.closest('#rec summary');if(f&&!month1){const x=f.parentNode;folds[x.dataset.fold]=!x.open;recHtml=''}
   const b=e.target.closest('button');if(!b)return;
