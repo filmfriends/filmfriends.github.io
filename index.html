@@ -164,8 +164,8 @@ async function load(quiet,ready){
   if(!token)return gate();
   $('gate').hidden=true;$('board').hidden=false;
   const id=++run, m=mode; error='';sync=false;
-  if(!quiet){today=m==='old'?new Date(2026,11,11):day();const c=last[m];
-    if(c){rows=parse(c.rows||[]);recs=c.rec||[];year=c.year||year;stamp=new Date(c.at);busy=false;sync=true}else{rows=[];recs=[];stamp=null;busy=true}
+  if(!quiet){today=m==='old'?new Date(Math.max(new Date(2027,0,15),day())):day();const c=last[m];
+    if(c){tabs=c.tabs||tabs;file=c.file||file;rows=parse(c.rows||[]);recs=c.rec||[];year=c.year||year;stamp=new Date(c.at);busy=false;sync=true}else{rows=[];recs=[];stamp=null;busy=true}
     if(!ready)draw()}
   try{
     const got=ready||await (role==='view'?server('getRecords',{token}):server('getBoard',{token,mode:m}));
@@ -173,8 +173,8 @@ async function load(quiet,ready){
     if(GATE[got.error]){keep('');busy=sync=false;return gate(got.error==='pw'?'비밀번호가 바뀌었어요. 새 비밀번호를 넣어 주세요.':GATE[got.error])}
     if(got.error)throw got.error;
     if(!got.rec)throw 'shape';
-    rows=parse(got.rows||[]);tabs=got.tabs||[];file=got.file||'';links=got.links||[];recs=got.rec;year=got.year;stamp=new Date();last[m]={rows:got.rows,rec:recs,year,at:+stamp};
-    try{localStorage.setItem(K+'nav',JSON.stringify({tabs,file,links}));localStorage.setItem(K+'last',JSON.stringify(last))}catch(e){}
+    rows=parse(got.rows||[]);tabs=got.tabs||[];file=got.file||'';links=got.links||[];recs=got.rec;year=got.year;stamp=new Date();last[m]={rows:got.rows,rec:recs,year,tabs,file,at:+stamp};
+    try{if(m==='live')localStorage.setItem(K+'nav',JSON.stringify({tabs,file,links}));localStorage.setItem(K+'last',JSON.stringify(last))}catch(e){}
     if(m==='live')today=day();
   }catch(e){if(id!==run)return;error=FIX[e]||'시트를 잠시 읽지 못했어요. 조금 뒤 새로 고침을 눌러 주세요.';if(FIX[e]){rows=[];recs=[];stamp=null}}
   busy=sync=false;draw();if(role!=='view'&&!guide.length)loadGuide();
@@ -187,7 +187,7 @@ async function loadGuide(){
   catch(e){gErr=true}
   gRun=false;if(view==='guide')draw();
 }
-setInterval(()=>{if(token&&mode==='live'&&!busy&&!sync&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
+setInterval(()=>{if(token&&!busy&&!sync&&!document.hidden)load(true)},60000);   // 1분마다 다시 읽음
 $('login').addEventListener('submit',async e=>{
   e.preventDefault();show(false);$('enter').disabled=true;$('enter').textContent='여는 중…';$('gateMsg').textContent='';
   try{const r=await server('login',{pw:$('pw').value.trim()});
@@ -215,12 +215,13 @@ function draw(){
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
   const d=key(today)+'('+'일월화수목금토'[today.getDay()]+')';
   const at=stamp?(+day(stamp)===+day()?'':key(stamp)+' ')+stamp.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}):'';
-  $('note').textContent=busy?'시트를 읽는 중이에요…':error?error+(at&&mode==='live'?` 지금 보이는 건 ${at}에 읽은 내용이에요.`:''):sync?`${mode==='live'?at+'에 읽은 내용이에요. ':''}새 내용을 확인하는 중…`:(mode==='live'?`${d} 기준 · 시트에서 ${at}에 읽음`:`시트에 있는 12월 테스트 기록 · ${d} 기준`);
-  $('prev').hidden=$('next').hidden=mode==='live'||!!error||busy; $('again').hidden=busy||(mode==='old'&&!error);
+  $('note').textContent=busy?'시트를 읽는 중이에요…':error?error+(at&&mode==='live'?` 지금 보이는 건 ${at}에 읽은 내용이에요.`:''):sync?`${mode==='live'?at+'에 읽은 내용이에요. ':''}새 내용을 확인하는 중…`:(mode==='live'?`${d} 기준 · 시트에서 ${at}에 읽음`:`테스트 기록 · 오늘을 ${d}로 보고 보여 줘요`);
+  $('prev').hidden=$('next').hidden=mode==='live'||!!error||busy; $('again').hidden=busy;
   const R=role==='view'||view==='rec', G=!R&&view==='guide';
   $('views').hidden=role==='view';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(R?'rec':G?'guide':'board')));
-  $('modes').hidden=R||G;$('bar').hidden=G;$('guide').hidden=!G;
+  $('modes').hidden=R||G||K!=='filt-';   // 테스트 기록은 시험용 주소에서만 보임
+  $('bar').hidden=G;$('guide').hidden=!G;
   $('film').hidden=$('key').hidden=$('bd').hidden=R||G;$('rec').hidden=!R;
   if(G)return drawGuide();
   if(R)return drawRec();
@@ -299,7 +300,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.who){me=b.dataset.who;try{localStorage.setItem(K+'me',me)}catch(e){}draw();
     [...$('who').children].find(x=>x.dataset.who===me)?.focus()}
   if(b.id==='eye'){show($('pw').type==='password');$('pw').focus()}
-  if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw();if(view==='guide')loadGuide();swap()}
+  if(b.dataset.view){view=b.dataset.view;draw();if(view==='guide')loadGuide();swap()}
   if(b.dataset.read){const i=+b.dataset.read,g=guide[i];if(!read.includes(g.id))read.push(g.id);try{localStorage.setItem(K+'read',JSON.stringify(read))}catch(x){}drawGuide(i+1)}
   if('copy' in b.dataset)navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>b.textContent='복사했어요 ✓',()=>b.textContent='위 글을 길게 눌러 복사해 주세요');
   if(b.dataset.month){month1=+b.dataset.month;draw();document.querySelector(`[data-month="${month1}"]`)?.focus()}
