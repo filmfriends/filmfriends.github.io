@@ -220,7 +220,8 @@ function draw(){
   const R=role==='view'||view==='rec', G=!R&&view==='guide';
   $('views').hidden=role==='view';
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===(R?'rec':G?'guide':'board')));
-  $('modes').hidden=R||G;$('bar').hidden=G;$('guide').hidden=!G;
+  $('modes').hidden=R||G||K!=='filt-';   // 테스트 기록은 시험용 주소에서만 보임
+  $('bar').hidden=G;$('guide').hidden=!G;
   $('film').hidden=$('key').hidden=$('bd').hidden=R||G;$('rec').hidden=!R;
   if(G)return drawGuide();
   if(R)return drawRec();
