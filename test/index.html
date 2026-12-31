@@ -299,7 +299,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.who){me=b.dataset.who;try{localStorage.setItem(K+'me',me)}catch(e){}draw();
     [...$('who').children].find(x=>x.dataset.who===me)?.focus()}
   if(b.id==='eye'){show($('pw').type==='password');$('pw').focus()}
-  if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw();if(view==='guide')loadGuide()}
+  if(b.dataset.view){view=b.dataset.view;if(view==='rec'&&mode==='old'){mode='live';load()}else draw();if(view==='guide')loadGuide();swap()}
   if(b.dataset.read){const i=+b.dataset.read,g=guide[i];if(!read.includes(g.id))read.push(g.id);try{localStorage.setItem(K+'read',JSON.stringify(read))}catch(x){}drawGuide(i+1)}
   if('copy' in b.dataset)navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>b.textContent='복사했어요 ✓',()=>b.textContent='위 글을 길게 눌러 복사해 주세요');
   if(b.dataset.month){month1=+b.dataset.month;draw();document.querySelector(`[data-month="${month1}"]`)?.focus()}
@@ -310,7 +310,19 @@ document.addEventListener('click',e=>{
 });
 load();
 // 화면 파일을 기기에 저장해 두고 다음부터 바로 엶 (접수 내용은 여기 저장하지 않음)
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+// 새 화면이 왔으면 한 번 새로 고침. 비밀번호를 쓰거나 매뉴얼, 접수기록을 보는 중이면 진행판으로 올 때까지 기다림
+let isNew=false;
+function swap(){
+  if(!isNew||view!=='board'||month1||$('pw').value||document.activeElement===$('pw'))return;
+  try{if(Date.now()-sessionStorage.getItem(K+'swap')<60000)return;sessionStorage.setItem(K+'swap',Date.now())}catch(e){return}   // 되풀이 막기
+  location.reload();
+}
+if("serviceWorker" in navigator){
+  const sw=navigator.serviceWorker, ask=m=>sw.controller?.postMessage(m);
+  sw.addEventListener('message',e=>{if(e.data==='new'){isNew=true;swap()}});sw.startMessages();ask('opened');
+  addEventListener("load",()=>sw.register("sw.js").catch(()=>{}));
+  let left=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=Date.now();else if(isNew)swap();else if(Date.now()-left>60000)ask('back')});
+}
 }
 </script>
 </body>
