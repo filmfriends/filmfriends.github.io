@@ -250,7 +250,7 @@ function draw(){
 ${s.k==='done'?'':`<ol class="steps">${['연락','제작','전달','게시'].map((x,i)=>`<li class="${i+1<s.n?'ok':i+1===s.n?'now':''}">${'①②③④'[i]} ${x}${i+1<s.n?' ✓':''}</li>`).join('')}</ol>`}
 <div class="foot"><span class="${s.k==='late'?'latetxt':''}">${s.n===2?'전달 ':''}${when(s)}</span>${s.k==='done'?'':link(r.who,'내 탭 열기')}</div></article>`}).join('')
     ||(ok?'<p class="calm">아직 배정된 건이 없어요. 배정되면 여기에 자동으로 나와요.</p>':'');
-  $('nav').innerHTML=link('🎯규칙','규칙')+link('보류 목록','보류 목록')+link('진행 관리','시트 열기')+links.map(l=>`<a class="go" target="_blank" rel="noopener" href="${esc(l.u)}">${esc(l.t)}</a>`).join('');
+  $('nav').innerHTML=link('보류 목록','보류 목록')+link('진행 관리','시트 열기')+links.map(l=>`<a class="go" target="_blank" rel="noopener" href="${esc(l.u)}">${esc(l.t)}</a>`).join('');
 }
 // ── 접수기록 : 올해 접수를 월별로 묶어 한 줄씩
 const count=l=>`접수 ${l.length}건 · 완료 ${l.filter(r=>r[3]===5&&!r[5]).length}건`+(l.some(r=>r[5])?` · 취소 ${l.filter(r=>r[5]).length}건`:'');
