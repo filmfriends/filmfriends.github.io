@@ -61,7 +61,7 @@ article h3{margin:0;font-size:18px;font-weight:800}
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;font-size:15px}
 .foot button{color:var(--accent);font-weight:600;flex:none}
 .latetxt{color:var(--late);font-weight:800}
-nav{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 32px}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin:28px 0 32px}
 nav button{background:var(--soft);font-weight:600;padding:0 4px}
 #msg{position:fixed;inset:auto 16px 16px;max-width:440px;margin:auto;background:#1d1729;color:#fff;border:1px solid #ffffff50;border-radius:8px;padding:14px 16px;visibility:hidden}
 #msg.on{visibility:visible}
@@ -83,7 +83,7 @@ nav button{background:var(--soft);font-weight:600;padding:0 4px}
 .mode [aria-pressed=true]{background:#fff;color:#5b3fa0;font-weight:800}
 .test button[hidden]{display:none}
 a.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 14px;color:var(--accent);font-weight:600;text-decoration:none;flex:none}
-nav .go{flex:1 1 100px;background:var(--soft);color:var(--ink);padding:0 4px}
+nav .go{flex:1 1 0;background:var(--soft);color:var(--ink);padding:0 2px;font-size:clamp(13px,4vw,16px);white-space:nowrap}
 #views{margin-bottom:16px}#views button{min-height:48px;font-size:17px;font-weight:700}
 .months{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px;padding:16px 0 4px}.months button{font-weight:600;padding:0 4px}
 .months [aria-pressed=true]{background:var(--band);color:#fff;border-color:var(--band)}
@@ -250,7 +250,7 @@ function draw(){
 ${s.k==='done'?'':`<ol class="steps">${['연락','제작','전달','게시'].map((x,i)=>`<li class="${i+1<s.n?'ok':i+1===s.n?'now':''}">${'①②③④'[i]} ${x}${i+1<s.n?' ✓':''}</li>`).join('')}</ol>`}
 <div class="foot"><span class="${s.k==='late'?'latetxt':''}">${s.n===2?'전달 ':''}${when(s)}</span>${s.k==='done'?'':link(r.who,'내 탭 열기')}</div></article>`}).join('')
     ||(ok?'<p class="calm">아직 배정된 건이 없어요. 배정되면 여기에 자동으로 나와요.</p>':'');
-  $('nav').innerHTML=link('보류 목록','보류 목록')+link('진행 관리','시트 열기')+links.map(l=>`<a class="go" target="_blank" rel="noopener" href="${esc(l.u)}">${esc(l.t)}</a>`).join('');
+  $('nav').innerHTML=link('보류 목록','보류 목록')+link('진행 관리','시트 열기')+links.map(l=>`<a class="go" target="_blank" rel="noopener" href="${esc(l.u)}">${esc(l.t.replace('카카오채널','채널'))}</a>`).join('');
 }
 // ── 접수기록 : 올해 접수를 월별로 묶어 한 줄씩
 const count=l=>`접수 ${l.length}건 · 완료 ${l.filter(r=>r[3]===5&&!r[5]).length}건`+(l.some(r=>r[5])?` · 취소 ${l.filter(r=>r[5]).length}건`:'');
